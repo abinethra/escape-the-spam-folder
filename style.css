@@ -50,6 +50,9 @@
   --color-flag-text: #18181b;
   --color-flag-badge-bg: #b91c1c;
   --color-flag-badge-text: #ffffff;
+
+  /* Focus ring */
+  --color-focus: #1d4ed8;
 }
 
 /* =========================================================
@@ -768,4 +771,126 @@ body {
   font-size: 0.82rem;
   color: var(--color-safe-text);
   text-align: center;
+}
+
+/* =========================================================
+   POLISH: ACCESSIBILITY, TRANSITIONS, SHAKE & SOUND TOGGLE
+   ========================================================= */
+.btn:focus-visible,
+.choice-btn:focus-visible,
+.sound-toggle-btn:focus-visible,
+[tabindex="-1"]:focus {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Remove outline on programmatic heading focus for mouse clicks */
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Sound toggle button in header */
+.sound-toggle-btn {
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-btn);
+  border: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.sound-toggle-btn:hover {
+  border-color: var(--color-accent);
+}
+
+.sound-toggle-btn[aria-pressed="false"] {
+  color: var(--color-text-muted);
+  opacity: 0.8;
+}
+
+/* Choice button keyboard shortcut badge */
+.choice-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.choice-key {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+/* Smooth transitions between rooms */
+.game-main {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.game-main.is-leaving {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.game-main.is-entering {
+  animation: roomEnter 0.28s ease-out;
+}
+
+@keyframes roomEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Short shake animation when losing trust */
+.is-shaking {
+  animation: trustShake 0.36s ease-in-out;
+}
+
+@keyframes trustShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-main,
+  .game-main.is-entering,
+  .is-shaking,
+  .red-flags-panel {
+    animation: none !important;
+    transition: none !important;
+  }
 }

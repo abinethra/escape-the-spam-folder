@@ -1,4 +1,4 @@
-// Escape the Spam Folder — Vanilla JS Game Engine
+// Escape the Spam Folder — Complete Vanilla JS Game Engine
 
 // Core game state
 const state = {
@@ -10,8 +10,11 @@ const state = {
 
 let storyData = null;
 let choiceLocked = false;
+let isTransitioning = false;
 let revealTimers = [];
 let lastEndingKey = null;
+let soundEnabled = true;
+let audioCtx = null;
 
 // Cache main screen & UI elements
 const els = {
@@ -20,11 +23,16 @@ const els = {
   endingScreen: document.getElementById("ending-screen"),
   recapScreen: document.getElementById("recap-screen"),
 
+  gameHeader: document.querySelector(".game-header"),
+  gameMain: document.querySelector(".game-main"),
+  soundToggleBtn: document.getElementById("sound-toggle-btn"),
+
   startBtn: document.getElementById("start-btn"),
   restartBtn: document.getElementById("restart-btn"),
   recapRestartBtn: document.getElementById("recap-restart-btn"),
   recapBtn: document.getElementById("recap-btn"),
   backToEndingBtn: document.getElementById("back-to-ending-btn"),
+  copyResultBtn: document.getElementById("copy-result-btn"),
 
   roomProgress: document.getElementById("room-progress"),
   progressTrack: document.querySelector(".progress-track"),
@@ -58,8 +66,10 @@ const els = {
   endingClosing: document.getElementById("ending-closing"),
   endingTrust: document.getElementById("ending-trust"),
 
-  recapLessons: document.getElementById("recap-lessons"),
+  recapRank: document.getElementById("recap-rank"),
   recapStats: document.getElementById("recap-stats"),
+  recapLessons: document.getElementById("recap-lessons"),
+  copyStatus: document.getElementById("copy-status"),
   loadError: document.getElementById("load-error"),
 };
 
@@ -96,6 +106,103 @@ function updateTricksUI() {
   els.tricksLearned.textContent = `Tricks learned: ${state.lessonsLearned.length} of ${storyData.rooms.length}`;
 }
 
+// Lazy-create Web Audio context on user interaction
+function getAudioContext() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    audioCtx = new AudioContextClass();
+  }
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+// Play a single synthesized tone
+function playNote(ctx, freq, startOffset, duration, type = "sine", gainPeak = 0.08) {
+  const now = ctx.currentTime + startOffset;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(now);
+  osc.stop(now + duration + 0.02);
+}
+
+// Trigger short sound cues with zero audio files
+function playSound(kind) {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    if (kind === "safe") {
+      playNote(ctx, 523.25, 0, 0.12, "triangle", 0.08);
+      playNote(ctx, 659.25, 0.09, 0.18, "triangle", 0.08);
+    } else if (kind === "unsafe") {
+      playNote(ctx, 220, 0, 0.14, "sawtooth", 0.06);
+      playNote(ctx, 146.83, 0.12, 0.22, "sawtooth", 0.06);
+    } else if (kind === "flag") {
+      playNote(ctx, 740, 0, 0.05, "sine", 0.04);
+    } else if (kind === "win") {
+      playNote(ctx, 523.25, 0, 0.12, "triangle", 0.08);
+      playNote(ctx, 659.25, 0.1, 0.12, "triangle", 0.08);
+      playNote(ctx, 783.99, 0.2, 0.26, "triangle", 0.09);
+    } else if (kind === "lose") {
+      playNote(ctx, 293.66, 0, 0.16, "sawtooth", 0.06);
+      playNote(ctx, 246.94, 0.15, 0.16, "sawtooth", 0.06);
+      playNote(ctx, 196.0, 0.3, 0.3, "sawtooth", 0.06);
+    }
+  } catch {
+    // Ignore audio errors if blocked by browser policy
+  }
+}
+
+// Toggle sound mute state
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  if (els.soundToggleBtn) {
+    els.soundToggleBtn.setAttribute("aria-pressed", String(soundEnabled));
+    els.soundToggleBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+  }
+  if (soundEnabled) playSound("flag");
+}
+
+// Trigger short shake animation on trust loss
+function triggerTrustShake() {
+  if (!els.gameHeader) return;
+  els.gameHeader.classList.remove("is-shaking");
+  void els.gameHeader.offsetWidth; // Restart animation cleanly
+  els.gameHeader.classList.add("is-shaking");
+}
+
+// Allow pressing 1, 2, or 3 to pick a choice
+function handleKeydown(event) {
+  if (!els.gameScreen || els.gameScreen.hidden) return;
+  if (choiceLocked || isTransitioning) return;
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+  const index = ["1", "2", "3"].indexOf(event.key);
+  if (index === -1) return;
+
+  const buttons = els.choicesContainer.querySelectorAll(".choice-btn");
+  if (buttons[index] && !buttons[index].disabled) {
+    event.preventDefault();
+    buttons[index].click();
+  }
+}
+
 // Load story.json and wire up event listeners
 async function initGame() {
   try {
@@ -109,15 +216,18 @@ async function initGame() {
     els.restartBtn?.addEventListener("click", restartGame);
     els.recapRestartBtn?.addEventListener("click", restartGame);
     els.recapBtn?.addEventListener("click", showRecap);
+    els.copyResultBtn?.addEventListener("click", copyResultToClipboard);
+    els.soundToggleBtn?.addEventListener("click", toggleSound);
     els.backToEndingBtn?.addEventListener("click", () => {
       showScreen(els.endingScreen);
+      els.endingTitle?.focus();
     });
     els.revealFlagsBtn?.addEventListener("click", () => {
       const room = getRoomById(state.currentRoom);
       if (room) revealRedFlags(room);
     });
     els.nextBtn?.addEventListener("click", handleNextClick);
-    els.copyResultBtn?.addEventListener("click", copyResultToClipboard);
+    document.addEventListener("keydown", handleKeydown);
 
     showScreen(els.startScreen);
   } catch (error) {
@@ -135,6 +245,9 @@ function startGame() {
   if (!storyData || !storyData.rooms.length) return;
 
   clearRevealTimers();
+  isTransitioning = false;
+  lastEndingKey = null;
+
   state.currentRoom = storyData.rooms[0].id;
   state.trust = 3;
   state.triedChoices = [];
@@ -144,6 +257,7 @@ function startGame() {
   updateTricksUI();
   showScreen(els.gameScreen);
   renderRoom();
+  els.roomTitle?.focus();
 }
 
 // Restart from room 1 with fresh state
@@ -163,6 +277,13 @@ function renderRoom() {
   choiceLocked = false;
   const roomIndex = storyData.rooms.findIndex((r) => r.id === room.id);
   const totalRooms = storyData.rooms.length;
+
+  // Trigger smooth room-enter animation
+  if (els.gameMain) {
+    els.gameMain.classList.remove("is-leaving", "is-entering");
+    void els.gameMain.offsetWidth;
+    els.gameMain.classList.add("is-entering");
+  }
 
   // Room header, progress bar & narrative
   if (els.roomProgress) {
@@ -199,13 +320,23 @@ function renderRoom() {
   els.redFlagsPanel.hidden = true;
   els.redFlagsList.innerHTML = "";
 
-  // Render the 3 choice buttons
+  // Render the 3 choice buttons with 1 / 2 / 3 key hints
   els.choicesContainer.innerHTML = "";
   room.choices.forEach((choice, index) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "choice-btn";
-    button.textContent = choice.text;
+
+    const keyHint = document.createElement("span");
+    keyHint.className = "choice-key";
+    keyHint.setAttribute("aria-hidden", "true");
+    keyHint.textContent = String(index + 1);
+
+    const textSpan = document.createElement("span");
+    textSpan.textContent = choice.text;
+
+    button.appendChild(keyHint);
+    button.appendChild(textSpan);
     button.addEventListener("click", () =>
       handleChoiceClick(room, choice, index, button)
     );
@@ -235,10 +366,14 @@ function handleChoiceClick(room, choice, choiceIndex, clickedBtn) {
   els.outcomeText.textContent = choice.outcomeText;
   els.outcomeBox.classList.add(choice.isSafe ? "is-safe" : "is-unsafe");
 
-  // Penalize trust and record lesson on unsafe choices
-  if (!choice.isSafe) {
+  // Play feedback sound and update trust if unsafe
+  if (choice.isSafe) {
+    playSound("safe");
+  } else {
+    playSound("unsafe");
     state.trust = Math.max(0, state.trust - 1);
     updateTrustUI();
+    triggerTrustShake();
 
     if (choice.lesson) {
       if (!state.lessonsLearned.includes(choice.lesson)) {
@@ -302,7 +437,6 @@ function matchRedFlags(room) {
       (rule && rule.label) ||
       `red flag ${index + 1}`;
 
-    // Also try any single-quoted snippet inside the flag text as a fallback pattern
     const quotedMatch = flagText.match(/'([^']+)'/);
     const patterns = [
       ...(rule ? rule.patterns : []),
@@ -336,7 +470,7 @@ function renderAnnotatedField(containerEl, text, fieldMatches) {
 
   let cursor = 0;
   sorted.forEach((item) => {
-    if (item.start < cursor) return; // Skip overlapping matches
+    if (item.start < cursor) return;
 
     if (item.start > cursor) {
       containerEl.appendChild(document.createTextNode(text.slice(cursor, item.start)));
@@ -390,11 +524,6 @@ function revealRedFlags(room) {
     matched.filter((m) => m.field === "body")
   );
 
-  recapRank: document.getElementById("recap-rank"),
-  copyResultBtn: document.getElementById("copy-result-btn"),
-  copyStatus: document.getElementById("copy-status"),
-
-  // Build the numbered breakdown list below the message
   els.redFlagsList.innerHTML = "";
   matched.forEach((item) => {
     const li = document.createElement("li");
@@ -419,14 +548,16 @@ function revealRedFlags(room) {
         `[data-flag-index="${item.index}"]`
       );
       targets.forEach((el) => el.classList.add("is-revealed"));
+      playSound("flag");
     }, 200 + step * 450);
 
     revealTimers.push(timerId);
   });
 }
 
-// Advance to the next room, or jump to ending if trust hit 0 / room 6 finished
+// Advance smoothly to the next room, or jump to ending if trust hit 0 / room 6 finished
 function handleNextClick() {
+  if (isTransitioning) return;
   clearRevealTimers();
 
   if (state.trust <= 0) {
@@ -440,8 +571,17 @@ function handleNextClick() {
     return;
   }
 
-  state.currentRoom = nextRoomId;
-  renderRoom();
+  isTransitioning = true;
+  if (els.gameMain) {
+    els.gameMain.classList.add("is-leaving");
+  }
+
+  setTimeout(() => {
+    state.currentRoom = nextRoomId;
+    renderRoom();
+    isTransitioning = false;
+    els.roomTitle?.focus();
+  }, 180);
 }
 
 // Pick the ending based on current trust (unless forced) and display it
@@ -457,6 +597,7 @@ function showEnding(forcedKey) {
     }
   }
 
+  lastEndingKey = endingKey;
   const ending = storyData.endings[endingKey];
   if (!ending) return;
 
@@ -469,9 +610,10 @@ function showEnding(forcedKey) {
 
   els.endingScreen.dataset.ending = endingKey;
   showScreen(els.endingScreen);
+  playSound(endingKey === "scammed" ? "lose" : "win");
+  els.endingTitle?.focus();
 }
 
-// Render the post-game recap of lessons learned (and traps spotted)
 // Determine Scam Spotter rank from final trust
 function getScamSpotterRank(trust) {
   if (trust >= 3) return "Spam Slayer";
@@ -505,7 +647,6 @@ function showRecap() {
     els.recapStats.textContent = `Final Trust: ${state.trust} / 3 | Dodged ${safeCount} of ${state.triedChoices.length} traps encountered`;
   }
 
-  // List every encountered trick, whether the player fell for it, and the lesson
   state.triedChoices.forEach((attempt) => {
     const room = getRoomById(attempt.roomId);
     if (!room) return;
@@ -536,6 +677,7 @@ function showRecap() {
   });
 
   showScreen(els.recapScreen);
+  els.recapRank?.focus();
 }
 
 // Build a plain-text result summary for sharing
