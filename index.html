@@ -34,7 +34,7 @@
 
       <!-- GAME SCREEN -->
       <section id="game-screen" class="screen game-layout" hidden>
-        <!-- Header: Title, Room X of 6, Trust pips -->
+        <!-- Header: Title, Room X of 6, Trust pips, Sound toggle -->
         <header class="game-header">
           <div class="header-top">
             <span class="brand-title">Escape the Spam Folder</span>
@@ -79,7 +79,6 @@
 
         <main class="game-main">
           <!-- Room title & narrative -->
-           
           <div class="room-intro">
             <span id="room-tactic" class="tactic-tag" hidden></span>
             <h1 id="room-title" class="room-title" tabindex="-1"></h1>
@@ -117,7 +116,6 @@
             aria-label="Your options"
           ></div>
 
-          <!-- Outcome panel -->
           <!-- Outcome panel -->
           <div id="outcome-box" class="outcome-panel" aria-live="polite" hidden>
             <p id="outcome-text" class="outcome-text"></p>
@@ -187,7 +185,7 @@
 
         <div class="action-stack">
           <button id="recap-btn" type="button" class="btn btn-secondary">
-            View Tricks Learned
+            View Full Recap
           </button>
           <button id="restart-btn" type="button" class="btn btn-primary">
             Play Again
@@ -195,7 +193,6 @@
         </div>
       </section>
 
-      <!-- RECAP SCREEN -->
       <!-- RECAP SCREEN -->
       <section id="recap-screen" class="screen card recap-card" hidden>
         <div class="recap-header">
