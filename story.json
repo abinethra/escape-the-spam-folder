@@ -1,0 +1,255 @@
+{
+"rooms": [
+{
+"id": "room_1",
+"title": "The Confetti Vault",
+"scamTactic": "Fake Prize / Advance-Fee Trap",
+"narrative": "You wake up face-down on a pile of shredded coupons inside the Spam Folder. A velvet rope blocks the first exit, guarded by a blinding neon envelope showering digital confetti over your shoes. Something here is begging you to feel extraordinarily lucky.",
+"scamMessage": {
+"sender": "awards-committee@lucky-mega-winner-club.biz",
+"subject": "CONGRATULATIONS!! You Have Won 1x Titanium Pro-Max & $5,000 Cash!",
+"body": "Dear Valued Email Address, out of 8 billion humans, YOU were randomly selected in our Annual Global Browser Appreciation Draw! Claim your prize within 12 minutes by clicking below and paying a tiny $4.99 customs & confetti-handling fee by card.",
+"redFlags": [
+"You cannot win a contest or raffle you never entered.",
+"Generic greeting ('Dear Valued Email Address') instead of your actual name.",
+"Demands an upfront fee or card details to release a supposedly free prize.",
+"Suspicious sender domain (.biz) and artificial 12-minute countdown."
+]
+},
+"choices": [
+{
+"text": "Enter your debit card details to cover the $4.99 confetti-handling fee.",
+"isSafe": false,
+"nextRoom": "room_2",
+"outcomeText": "The velvet rope snaps open, only to drop you straight through a trapdoor while your wallet mysteriously feels lighter. No phone arrives—just a recurring charge for 'Ultra Ringtone Club.'",
+"lesson": "Real prizes never ask winners to pay shipping, taxes, or processing fees upfront by card."
+},
+{
+"text": "Reply with your full home address so they can mail the trophy directly.",
+"isSafe": false,
+"nextRoom": "room_2",
+"outcomeText": "A vacuum tube sucks up your personal info and blasts you down the chute into the next chamber. Now scammers have both your name and your doorstep.",
+"lesson": "Replying to prize bait confirms your inbox is active and hands scammers personal details for future targeting."
+},
+{
+"text": "Ignore the confetti, check your actual contest history (zero entries), and pry open the side latch.",
+"isSafe": true,
+"nextRoom": "room_2",
+"outcomeText": "The neon envelope deflates like a sad birthday balloon as you step cleanly past the velvet rope. You keep your dignity and every cent in your account."
+}
+]
+},
+{
+"id": "room_2",
+"title": "The Sirens of Doom",
+"scamTactic": "Fake Urgency / Bogus Invoice",
+"narrative": "The next corridor is bathed in pulsing crimson alarm lights, and a giant digital clock is aggressively ticking down from sixty seconds. A heavy steel door slams shut in front of you, plastered with a terrifying red invoice. Whoever sent this really wants your heart rate above 140.",
+"scamMessage": {
+"sender": "billing-disputes@secure-cloud-renewals-desk.com",
+"subject": "FINAL NOTICE: Auto-Debit of $699.99 Scheduled in 1 Hour!!",
+"body": "Your GeekShield Total Antivirus Pro subscription has been automatically renewed for $699.99. This amount will be charged to your linked bank account IMMEDIATELY unless you call our 24/7 Cancellation Helpline at +1-800-555-0199 or click Cancel-Now.zip.",
+"redFlags": [
+"Creates intense panic with 'FINAL NOTICE' and a 1-hour deadline to stop critical thinking.",
+"Provides a phone number in the email body so scammers can talk you into paying or granting remote access.",
+"No account number, last four card digits, or recognizable company billing domain.",
+"Links to a suspicious .zip attachment masquerading as a cancellation button."
+]
+},
+"choices": [
+{
+"text": "Close the invoice, open your real bank app and official account portal separately, and step through the calm exit.",
+"isSafe": true,
+"nextRoom": "room_3",
+"outcomeText": "Zero pending charges appear on your actual statement, and the crimson sirens sputter out mid-screech. Panic defeated by five seconds of mild skepticism."
+},
+{
+"text": "Call the helpline number in the email right now and yell at them to cancel the charge.",
+"isSafe": false,
+"nextRoom": "room_3",
+"outcomeText": "A suspiciously cheerful 'agent' answers immediately and convinces you to read out your card number 'to process the refund.' A hidden chute flings you into the next room.",
+"lesson": "Scammers send fake big-ticket invoices hoping you will panic and call their fake support number instead of checking your real account."
+},
+{
+"text": "Click the Cancel-Now.zip link immediately before the 1-hour timer hits zero.",
+"isSafe": false,
+"nextRoom": "room_3",
+"outcomeText": "Instead of a cancellation receipt, a tiny digital gremlin leaps out of the archive and rattles your browser hinges. The door opens, though your computer coughs nervously.",
+"lesson": "Urgent invoice links and zipped attachments are classic delivery vehicles for malware and credential-stealing pages."
+}
+]
+},
+{
+"id": "room_3",
+"title": "The Executive Cubicle",
+"scamTactic": "CEO Fraud / Gift-Card Request",
+"narrative": "You stumble into a dimly lit office maze where a cardboard cutout of a suited executive looms over a locked glass door. Your pocket buzzes with a breathless message supposedly from the Big Boss. Funny—the Boss usually struggles just to unmute on video calls, yet today they have an urgent secret mission.",
+"scamMessage": {
+"sender": "director.alex.mercer@gmail.com",
+"subject": "Quick favor—stuck in board meeting, don't call",
+"body": "Hey, are you at your desk? I'm in a confidential client pitch and can't talk on the phone. Need you to grab 5x $100 Apple gift cards right now for a surprise VIP reward. Scratch the backs, snap clear photos of the codes, and email them to me ASAP. I'll reimburse you Monday!!",
+"redFlags": [
+"Display name says the boss, but the address is a personal @gmail.com instead of the company domain.",
+"Explicitly forbids phone calls ('stuck in a meeting, don't call') to block verification.",
+"Asks for gift cards and photos of scratched-off PIN codes—completely untraceable once redeemed.",
+"Pressures you with secrecy and urgency ('confidential', 'ASAP')."
+]
+},
+"choices": [
+{
+"text": "Dash out, buy $500 in gift cards, and send the scratched-off PIN photos to earn Employee of the Month.",
+"isSafe": false,
+"nextRoom": "room_4",
+"outcomeText": "The moment you hit send, the cardboard boss turns into a puff of smoke and the codes are drained in four seconds flat. A trapdoor drops you into the next room with an empty receipt.",
+"lesson": "No legitimate boss or organization ever asks you to pay vendors, clients, or fees with scratched-off gift card codes."
+},
+{
+"text": "Walk over or message your real boss on your verified company chat or phone number to double-check.",
+"isSafe": true,
+"nextRoom": "room_4",
+"outcomeText": "Your real boss replies, 'I'm literally eating a sandwich, why would I want Apple gift cards?' The glass door slides open with a crisp chime."
+},
+{
+"text": "Reply to the same email asking, 'Hey, is this really you?' before buying anything.",
+"isSafe": false,
+"nextRoom": "room_4",
+"outcomeText": "The impersonator instantly replies 'YES OF COURSE IT IS ME, HURRY UP' and locks your badge until you fumble out a side vent. Asking a liar if they are lying rarely works.",
+"lesson": "Always verify unusual requests through a separate, known channel—never by replying to the suspicious email itself."
+}
+]
+},
+{
+"id": "room_4",
+"title": "The Parcel & PIN Checkpoint",
+"scamTactic": "Fake Delivery / UPI & OTP Hijack",
+"narrative": "A conveyor belt rattles through a warehouse stacked with mysterious unlabelled boxes, blocking the turnstile ahead. A flashing courier slip lands in your hand, followed by a ping on your phone demanding an instant UPI approval and OTP. Wait—you didn't even order anything online this week.",
+"scamMessage": {
+"sender": "IndiPost-Express-Alerts dispatch@indipost-parcel-kyc.in",
+"subject": "DELIVERY FAILED: Package Held at Hub — Confirm Rs. 2 UPI & OTP",
+"body": "Dear Customer, your parcel #IN99281 could not be delivered due to incomplete address. To reschedule delivery and receive a Rs. 500 inconvenience refund, approve the pending UPI collect request of Rs. 2 and share the 6-digit OTP sent to your mobile within 5 minutes.",
+"redFlags": [
+"Demands you approve a UPI collect request and enter your UPI PIN—entering a PIN sends money, never receives it.",
+"Asks you to share a 6-digit banking OTP, which is strictly for your own eyes.",
+"Lookalike domain (indipost-parcel-kyc.in) impersonating a real courier service.",
+"Absurd promise of a Rs. 500 'refund' paired with a fake missed delivery."
+]
+},
+"choices": [
+{
+"text": "Approve the Rs. 2 UPI collect request just to clear the address snag—it's basically pocket change.",
+"isSafe": false,
+"nextRoom": "room_5",
+"outcomeText": "Turns out the request was actually disguised for Rs. 20,000, and entering your UPI PIN drained it on the spot. The turnstile groans and spits you into the next chamber.",
+"lesson": "Entering your UPI PIN or approving a collect request always authorizes money leaving your account, never coming in."
+},
+{
+"text": "Refuse the UPI request, never share the OTP, and check the official courier or shopping app directly.",
+"isSafe": true,
+"nextRoom": "room_5",
+"outcomeText": "Your real shopping app shows zero pending parcels, and the bogus courier kiosk collapses into cardboard dust. Turnstile unlocked."
+},
+{
+"text": "Read out the 6-digit bank OTP to the courier link so they can 'verify your KYC' and drop off the box.",
+"isSafe": false,
+"nextRoom": "room_5",
+"outcomeText": "Congratulations, you just handed a stranger the keys to authorize a transaction on your account. An alarm blares as you tumble through to the next room.",
+"lesson": "An OTP is a one-time lock on your bank account; legitimate couriers never need a banking OTP to deliver a package."
+}
+]
+},
+{
+"id": "room_5",
+"title": "The SOS Alley",
+"scamTactic": "Fake Friend / Account Impersonation",
+"narrative": "You emerge into a foggy alleyway where a payphone is ringing off the hook beside a locked iron gate. A frantic text pops up claiming to be your close friend Rohan, stranded without a wallet and begging for instant cash. Oddly, Rohan suddenly writes like a panicked Victorian telegram.",
+"scamMessage": {
+"sender": "+91 98XXX-00412 (Unknown Number — 'Rohan New Sim')",
+"subject": "BRO EMERGENCY PLS HELP FAST",
+"body": "Hey!! My phone broke and wallet got stolen at the station, texting from a stranger's number!! I need Rs. 8,500 right now for an emergency ticket or I'm stuck all night. Please transfer to this UPI ID immediately—don't call, battery is at 1%, I'll pay you back tomorrow morning I swear!!",
+"redFlags": [
+"Comes from an unknown number or newly created profile claiming a lost phone.",
+"Convenient excuse ('battery at 1%', 'can't talk') to stop you from hearing their voice.",
+"Payment goes to a random third-party UPI ID or bank account instead of Rohan's own.",
+"High emotional pressure designed to guilt you into skipping basic checks."
+]
+},
+"choices": [
+{
+"text": "Call Rohan's real saved number or ask a personal question only the real Rohan would know before sending a rupee.",
+"isSafe": true,
+"nextRoom": "room_6",
+"outcomeText": "Rohan answers his completely unbroken phone from his sofa, baffled and holding a bowl of snacks. The iron gate clanks open to the final room."
+},
+{
+"text": "Transfer the money right away—you would never leave your buddy stranded in a crisis!",
+"isSafe": false,
+"nextRoom": "room_6",
+"outcomeText": "The cash vanishes into a stranger's account while 'Rohan' instantly asks for another Rs. 12,000 for 'luggage tax.' You kick open the gate, bruised and wiser.",
+"lesson": "Scammers hijack trust by impersonating friends in emergencies; always confirm by calling their original number or checking a shared memory."
+},
+{
+"text": "Ask the unknown number to send a selfie, and transfer the cash when they text back a blurry photo from Rohan's Instagram.",
+"isSafe": false,
+"nextRoom": "room_6",
+"outcomeText": "Public profile photos are free for anyone to download, and your money sprints away into the fog. A rusty chute drops you before the final door.",
+"lesson": "Public social media photos and basic facts can be scraped by scammers—only live voice/video verification or a private detail proves identity."
+}
+]
+},
+{
+"id": "room_6",
+"title": "The Final Firewall",
+"scamTactic": "Fake Tech Support / Remote-Access Trap",
+"narrative": "Beyond the final sunlit exit sign, the whole screen suddenly freezes behind a screeching red pop-up blaring robotic sirens. A fake system badge claims your brain, browser, and toaster are infected with 47 fatal viruses. One last bluff stands between you and your clean Inbox.",
+"scamMessage": {
+"sender": "SYSTEM-CRITICAL-ALERT // Microsoft-Apple-Security-Desk",
+"subject": "WARNING: 47 TROJANS DETECTED — DO NOT CLOSE THIS WINDOW",
+"body": "YOUR SYSTEM IS LOCKED DUE TO ILLEGAL ACTIVITY!! Call Certified Security Technician at 1-888-555-0144 within 3 minutes or all your files will be deleted. Our engineer will install QuickRemoteFix.exe to scan your device and remove the threat for a $199 protection license.",
+"redFlags": [
+"Websites and emails cannot run real antivirus scans or lock your hardware—it's just a browser pop-up.",
+"Claims to be from both Microsoft and Apple at the same time, which is pure nonsense.",
+"Tries to scare you into calling a toll-free number and installing remote-access software.",
+"Real tech companies never demand $199 over the phone to unlock a frozen pop-up."
+]
+},
+"choices": [
+{
+"text": "Call the 'Certified Security Technician' so they can talk you down and fix the blinking red siren.",
+"isSafe": false,
+"nextRoom": "exit",
+"outcomeText": "The 'technician' puts you on speaker, reads a dramatic script about hackers in your Wi-Fi, and tries to bill you $199 for opening Task Manager.",
+"lesson": "Tech-support scare pop-ups are fake browser tricks designed to get you onto a phone call with a high-pressure salesperson."
+},
+{
+"text": "Download QuickRemoteFix.exe and hand over remote control of your screen so they can 'clean' the 47 viruses.",
+"isSafe": false,
+"nextRoom": "exit",
+"outcomeText": "Your mouse cursor begins moving on its own like a haunted Ouija board, opening your saved passwords while you watch helplessly.",
+"lesson": "Never install remote-access tools for an unsolicited pop-up or caller—it gives scammers full control of your screen and banking sessions."
+},
+{
+"text": "Refuse the scareware, force-close the browser tab (Esc / Task Manager), and stride straight into the clean Inbox.",
+"isSafe": true,
+"nextRoom": "exit",
+"outcomeText": "The sirens die mid-beeps the second you close the tab. The heavy Spam Folder doors swing wide into peaceful, scam-free daylight!"
+}
+]
+}
+],
+"endings": {
+"escaped": {
+"title": "Master of the Inbox — Clean Escape!",
+"paragraph": "Not a single clickbait confetti cannon, fake executive, or screeching virus siren could rattle you. You spotted every crooked domain, bogus deadline, and sketchy payment request without losing a shred of Trust. Your Inbox welcomes you back as an absolute menace to scammers everywhere.",
+"closingLine": "Zero trust lost, zero rupees donated, and a permanently unbothered inbox."
+},
+"narrow_escape": {
+"title": "Singed Hair, Safe Wallet — Narrow Escape!",
+"paragraph": "You made it out of the Spam Folder, though a couple of those traps definitely singed your eyebrows on the way past. You learned the hard way that urgency, secret gift cards, and sneaky payment prompts have sharper teeth than they look. Dust off the digital confetti and keep those instincts sharp next time.",
+"closingLine": "You stumbled through a few traps, learned the tricks, and still walked out free."
+},
+"scammed": {
+"title": "Trapped in the Spam Folder — Totally Scammed!",
+"paragraph": "Your Trust hit rock bottom somewhere between a phantom parcel, a fake boss, and an imaginary Nigerian yacht. The Spam Folder gates slam shut while a chorus of bogus 'Certified Technicians' applauds your generous donations. Time to hit reset, guard your OTPs, and come back with your skepticism cranked to maximum.",
+"closingLine": "Your Trust hit zero, the scammers threw a party, and the inbox stays locked."
+}
+}
+}
