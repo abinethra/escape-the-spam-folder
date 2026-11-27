@@ -10,6 +10,7 @@ const state = {
 
 let storyData = null;
 let choiceLocked = false;
+let revealTimers = [];
 
 // Cache main screen & UI elements
 const els = {
@@ -25,7 +26,11 @@ const els = {
   backToEndingBtn: document.getElementById("back-to-ending-btn"),
 
   roomProgress: document.getElementById("room-progress"),
+  progressTrack: document.querySelector(".progress-track"),
+  progressFill: document.getElementById("progress-fill"),
   trustDisplay: document.getElementById("trust-display"),
+  tricksLearned: document.getElementById("tricks-learned"),
+
   roomTitle: document.getElementById("room-title"),
   roomTactic: document.getElementById("room-tactic"),
   roomNarrative: document.getElementById("room-narrative"),
@@ -38,7 +43,14 @@ const els = {
   outcomeBox: document.getElementById("outcome-box"),
   outcomeText: document.getElementById("outcome-text"),
   lessonText: document.getElementById("lesson-text"),
+  revealFlagsBtn: document.getElementById("reveal-flags-btn"),
   nextBtn: document.getElementById("next-btn"),
+
+  redFlagsPanel: document.getElementById("red-flags-panel"),
+  flagsSender: document.getElementById("flags-sender"),
+  flagsSubject: document.getElementById("flags-subject"),
+  flagsBody: document.getElementById("flags-body"),
+  redFlagsList: document.getElementById("red-flags-list"),
 
   endingTitle: document.getElementById("ending-title"),
   endingParagraph: document.getElementById("ending-paragraph"),
@@ -59,6 +71,12 @@ function showScreen(screenEl) {
   );
 }
 
+// Clear any running red-flag animation timers
+function clearRevealTimers() {
+  revealTimers.forEach((id) => clearTimeout(id));
+  revealTimers = [];
+}
+
 // Look up a room object by its id
 function getRoomById(roomId) {
   return storyData.rooms.find((room) => room.id === roomId) || null;
@@ -69,6 +87,12 @@ function updateTrustUI() {
   if (!els.trustDisplay) return;
   els.trustDisplay.textContent = `Trust: ${state.trust} / 3`;
   els.trustDisplay.dataset.trust = String(state.trust);
+}
+
+// Update footer "Tricks learned: X of 6"
+function updateTricksUI() {
+  if (!els.tricksLearned || !storyData) return;
+  els.tricksLearned.textContent = `Tricks learned: ${state.lessonsLearned.length} of ${storyData.rooms.length}`;
 }
 
 // Load story.json and wire up event listeners
@@ -87,6 +111,10 @@ async function initGame() {
     els.backToEndingBtn?.addEventListener("click", () => {
       showScreen(els.endingScreen);
     });
+    els.revealFlagsBtn?.addEventListener("click", () => {
+      const room = getRoomById(state.currentRoom);
+      if (room) revealRedFlags(room);
+    });
     els.nextBtn?.addEventListener("click", handleNextClick);
 
     showScreen(els.startScreen);
@@ -104,12 +132,14 @@ async function initGame() {
 function startGame() {
   if (!storyData || !storyData.rooms.length) return;
 
+  clearRevealTimers();
   state.currentRoom = storyData.rooms[0].id;
   state.trust = 3;
   state.triedChoices = [];
   state.lessonsLearned = [];
 
   updateTrustUI();
+  updateTricksUI();
   showScreen(els.gameScreen);
   renderRoom();
 }
@@ -127,12 +157,20 @@ function renderRoom() {
     return;
   }
 
+  clearRevealTimers();
   choiceLocked = false;
   const roomIndex = storyData.rooms.findIndex((r) => r.id === room.id);
+  const totalRooms = storyData.rooms.length;
 
-  // Room header & narrative
+  // Room header, progress bar & narrative
   if (els.roomProgress) {
-    els.roomProgress.textContent = `Room ${roomIndex + 1} of ${storyData.rooms.length}`;
+    els.roomProgress.textContent = `Room ${roomIndex + 1} of ${totalRooms}`;
+  }
+  if (els.progressFill) {
+    els.progressFill.style.width = `${((roomIndex + 1) / totalRooms) * 100}%`;
+  }
+  if (els.progressTrack) {
+    els.progressTrack.setAttribute("aria-valuenow", String(roomIndex + 1));
   }
   if (els.roomTactic) {
     els.roomTactic.textContent = room.scamTactic;
@@ -145,13 +183,19 @@ function renderRoom() {
   els.scamSubject.textContent = room.scamMessage.subject;
   els.scamBody.textContent = room.scamMessage.body;
 
-  // Reset outcome panel
+  // Reset outcome & red-flags panels
   els.outcomeBox.hidden = true;
   els.outcomeBox.classList.remove("is-safe", "is-unsafe");
   els.outcomeText.textContent = "";
   els.lessonText.textContent = "";
   els.lessonText.hidden = true;
+  els.revealFlagsBtn.hidden = true;
+  els.revealFlagsBtn.disabled = false;
+  els.revealFlagsBtn.textContent = "Reveal Red Flags";
   els.nextBtn.hidden = true;
+
+  els.redFlagsPanel.hidden = true;
+  els.redFlagsList.innerHTML = "";
 
   // Render the 3 choice buttons
   els.choicesContainer.innerHTML = "";
@@ -160,7 +204,9 @@ function renderRoom() {
     button.type = "button";
     button.className = "choice-btn";
     button.textContent = choice.text;
-    button.addEventListener("click", () => handleChoiceClick(room, choice, index, button));
+    button.addEventListener("click", () =>
+      handleChoiceClick(room, choice, index, button)
+    );
     els.choicesContainer.appendChild(button);
   });
 }
@@ -170,14 +216,13 @@ function handleChoiceClick(room, choice, choiceIndex, clickedBtn) {
   if (choiceLocked) return;
   choiceLocked = true;
 
-  // Record this attempt in state
   state.triedChoices.push({
     roomId: room.id,
     choiceIndex,
     isSafe: choice.isSafe,
   });
 
-  // Disable all choice buttons and highlight the picked one
+  // Disable all choice buttons and mark the selected one
   const buttons = els.choicesContainer.querySelectorAll("button");
   buttons.forEach((btn) => {
     btn.disabled = true;
@@ -199,10 +244,12 @@ function handleChoiceClick(room, choice, choiceIndex, clickedBtn) {
       }
       els.lessonText.textContent = `Lesson: ${choice.lesson}`;
       els.lessonText.hidden = false;
+      updateTricksUI();
     }
   }
 
-  // Reveal outcome and Next button (store next destination on button dataset)
+  // Reveal action buttons
+  els.revealFlagsBtn.hidden = false;
   els.nextBtn.dataset.nextRoom = choice.nextRoom;
   els.nextBtn.textContent =
     state.trust === 0 || choice.nextRoom === "exit" ? "See Ending" : "Next";
@@ -210,8 +257,172 @@ function handleChoiceClick(room, choice, choiceIndex, clickedBtn) {
   els.nextBtn.hidden = false;
 }
 
+// Rules that map redFlags strings from story.json to spans in the scam message
+const FLAG_RULES = [
+  { test: /gmail|company domain|billing domain/i, label: "mismatched sender", patterns: [/@gmail\.com/i, /secure-cloud-renewals-desk\.com/i] },
+  { test: /lookalike domain/i, label: "lookalike domain", patterns: [/indipost-parcel-kyc\.in/i] },
+  { test: /domain \(\.biz\)|countdown/i, label: "sketchy domain & timer", patterns: [/lucky-mega-winner-club\.biz/i, /within 12 minutes/i] },
+  { test: /generic greeting/i, label: "generic greeting", patterns: [/Dear Valued Email Address/i] },
+  { test: /never entered|contest/i, label: "unsolicited prize", patterns: [/randomly selected/i, /Have Won/i] },
+  { test: /upfront fee|card details/i, label: "upfront fee", patterns: [/\$4\.99[^.]*card/i] },
+  { test: /final notice|1-hour deadline/i, label: "fake deadline", patterns: [/FINAL NOTICE/i, /in 1 Hour!!/i] },
+  { test: /phone number/i, label: "bait phone number", patterns: [/\+1-800-555-0199/i] },
+  { test: /\.zip attachment/i, label: "malicious attachment", patterns: [/Cancel-Now\.zip/i] },
+  { test: /forbids phone calls/i, label: "blocks verification", patterns: [/don't call/i, /can't talk on the phone/i] },
+  { test: /gift card/i, label: "gift card trap", patterns: [/5x \$100 Apple gift cards/i] },
+  { test: /secrecy and urgency/i, label: "fake urgency", patterns: [/ASAP/i, /confidential/i] },
+  { test: /upi collect|upi pin/i, label: "UPI collect trap", patterns: [/UPI collect request of Rs\. 2/i] },
+  { test: /6-digit banking otp|otp/i, label: "OTP theft", patterns: [/6-digit OTP/i] },
+  { test: /refund/i, label: "fake refund bait", patterns: [/Rs\. 500 inconvenience refund/i] },
+  { test: /unknown number/i, label: "unknown number", patterns: [/Unknown Number/i] },
+  { test: /battery at 1%|hearing their voice/i, label: "no-call excuse", patterns: [/battery is at 1%/i] },
+  { test: /third-party upi/i, label: "third-party transfer", patterns: [/this UPI ID/i] },
+  { test: /emotional pressure/i, label: "panic pressure", patterns: [/BRO EMERGENCY PLS HELP FAST/i] },
+  { test: /antivirus scans/i, label: "fake virus scan", patterns: [/47 TROJANS DETECTED/i] },
+  { test: /microsoft and apple/i, label: "bogus authority", patterns: [/Microsoft-Apple-Security-Desk/i] },
+  { test: /remote-access/i, label: "remote-access trap", patterns: [/QuickRemoteFix\.exe/i] },
+  { test: /\$199/i, label: "scareware fee", patterns: [/\$199 protection license/i] },
+];
+
+// Match each redFlag entry to a label and a target substring in sender, subject, or body
+function matchRedFlags(room) {
+  const fields = {
+    sender: room.scamMessage.sender,
+    subject: room.scamMessage.subject,
+    body: room.scamMessage.body,
+  };
+
+  return (room.redFlags || []).map((flagEntry, index) => {
+    const flagText = typeof flagEntry === "string" ? flagEntry : flagEntry.text;
+    const rule = FLAG_RULES.find((r) => r.test.test(flagText));
+    const label =
+      (typeof flagEntry === "object" && flagEntry.label) ||
+      (rule && rule.label) ||
+      `red flag ${index + 1}`;
+
+    // Also try any single-quoted snippet inside the flag text as a fallback pattern
+    const quotedMatch = flagText.match(/'([^']+)'/);
+    const patterns = [
+      ...(rule ? rule.patterns : []),
+      ...(quotedMatch ? [new RegExp(quotedMatch[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")] : []),
+    ];
+
+    for (const fieldName of ["sender", "subject", "body"]) {
+      for (const pattern of patterns) {
+        const match = fields[fieldName].match(pattern);
+        if (match && match.index !== undefined) {
+          return {
+            index,
+            field: fieldName,
+            start: match.index,
+            end: match.index + match[0].length,
+            label,
+            flagText,
+          };
+        }
+      }
+    }
+
+    return { index, field: null, start: 0, end: 0, label, flagText };
+  });
+}
+
+// Render one message field with non-overlapping <mark> wrappers for its matched flags
+function renderAnnotatedField(containerEl, text, fieldMatches) {
+  containerEl.innerHTML = "";
+  const sorted = [...fieldMatches].sort((a, b) => a.start - b.start);
+
+  let cursor = 0;
+  sorted.forEach((item) => {
+    if (item.start < cursor) return; // Skip overlapping matches
+
+    if (item.start > cursor) {
+      containerEl.appendChild(document.createTextNode(text.slice(cursor, item.start)));
+    }
+
+    const wrap = document.createElement("span");
+    wrap.className = "flag-wrap";
+    wrap.dataset.flagIndex = String(item.index);
+
+    const mark = document.createElement("mark");
+    mark.className = "flag-mark";
+    mark.textContent = text.slice(item.start, item.end);
+
+    const badge = document.createElement("span");
+    badge.className = "flag-badge";
+    badge.textContent = item.label;
+
+    wrap.appendChild(mark);
+    wrap.appendChild(badge);
+    containerEl.appendChild(wrap);
+
+    cursor = item.end;
+  });
+
+  if (cursor < text.length) {
+    containerEl.appendChild(document.createTextNode(text.slice(cursor)));
+  }
+}
+
+// Show the scam message again and animate red-flag highlights in one by one
+function revealRedFlags(room) {
+  clearRevealTimers();
+  els.revealFlagsBtn.disabled = true;
+  els.revealFlagsBtn.textContent = "Red Flags Revealed";
+
+  const matched = matchRedFlags(room);
+
+  renderAnnotatedField(
+    els.flagsSender,
+    room.scamMessage.sender,
+    matched.filter((m) => m.field === "sender")
+  );
+  renderAnnotatedField(
+    els.flagsSubject,
+    room.scamMessage.subject,
+    matched.filter((m) => m.field === "subject")
+  );
+  renderAnnotatedField(
+    els.flagsBody,
+    room.scamMessage.body,
+    matched.filter((m) => m.field === "body")
+  );
+
+  // Build the numbered breakdown list below the message
+  els.redFlagsList.innerHTML = "";
+  matched.forEach((item) => {
+    const li = document.createElement("li");
+    li.className = "red-flag-item";
+    li.dataset.flagIndex = String(item.index);
+
+    const labelSpan = document.createElement("span");
+    labelSpan.className = "red-flag-item-label";
+    labelSpan.textContent = `[${item.label}]`;
+
+    li.appendChild(labelSpan);
+    li.appendChild(document.createTextNode(item.flagText));
+    els.redFlagsList.appendChild(li);
+  });
+
+  els.redFlagsPanel.hidden = false;
+
+  // Stagger highlights and labels one after another
+  matched.forEach((item, step) => {
+    const timerId = setTimeout(() => {
+      const targets = els.redFlagsPanel.querySelectorAll(
+        `[data-flag-index="${item.index}"]`
+      );
+      targets.forEach((el) => el.classList.add("is-revealed"));
+    }, 200 + step * 450);
+
+    revealTimers.push(timerId);
+  });
+}
+
 // Advance to the next room, or jump to ending if trust hit 0 / room 6 finished
 function handleNextClick() {
+  clearRevealTimers();
+
   if (state.trust <= 0) {
     showEnding("scammed");
     return;
@@ -264,7 +475,6 @@ function showRecap() {
   }
 
   if (state.lessonsLearned.length === 0) {
-    // Player dodged every scam — show a clean note plus red flags from the rooms
     const li = document.createElement("li");
     li.textContent =
       "Flawless run! You did not fall for a single trap, so you picked up zero scar-tissue lessons.";

@@ -108,13 +108,56 @@
           ></div>
 
           <!-- Outcome panel -->
+          <!-- Outcome panel -->
           <div id="outcome-box" class="outcome-panel" aria-live="polite" hidden>
             <p id="outcome-text" class="outcome-text"></p>
             <p id="lesson-text" class="lesson-text" hidden></p>
-            <button id="next-btn" type="button" class="btn btn-primary" hidden>
-              Next
-            </button>
+
+            <div class="outcome-actions">
+              <button
+                id="reveal-flags-btn"
+                type="button"
+                class="btn btn-secondary"
+                hidden
+              >
+                Reveal Red Flags
+              </button>
+              <button id="next-btn" type="button" class="btn btn-primary" hidden>
+                Next
+              </button>
+            </div>
           </div>
+
+          <!-- Annotated scam message replay (shown after "Reveal Red Flags") -->
+          <section
+            id="red-flags-panel"
+            class="red-flags-panel"
+            aria-label="Red flags breakdown"
+            aria-live="polite"
+            hidden
+          >
+            <div class="email-toolbar">
+              <span class="spam-flag">RED FLAGS</span>
+              <span class="email-label">Message Breakdown</span>
+            </div>
+
+            <div class="email-meta">
+              <div class="meta-row">
+                <span class="meta-key">From:</span>
+                <span id="flags-sender" class="meta-val meta-mono"></span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Subject:</span>
+                <strong id="flags-subject" class="meta-val"></strong>
+              </div>
+            </div>
+
+            <div class="email-body">
+              <p id="flags-body"></p>
+            </div>
+
+            <ol id="red-flags-list" class="red-flags-list"></ol>
+          </section>
         </main>
 
         <!-- Footer -->
