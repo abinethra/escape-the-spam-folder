@@ -186,18 +186,27 @@
       </section>
 
       <!-- RECAP SCREEN -->
+      <!-- RECAP SCREEN -->
       <section id="recap-screen" class="screen card recap-card" hidden>
-        <p class="eyebrow">Field Notes</p>
-        <h2 class="recap-title">Scam Survival Recap</h2>
-        <p id="recap-stats" class="recap-stats"></p>
+        <div class="recap-header">
+          <p class="eyebrow">Scam Spotter Rank</p>
+          <h2 id="recap-rank" class="recap-rank"></h2>
+          <p id="recap-stats" class="recap-stats"></p>
+        </div>
+
         <ul id="recap-lessons" class="recap-list"></ul>
 
+        <p id="copy-status" class="copy-status" aria-live="polite" hidden></p>
+
         <div class="action-stack">
-          <button id="back-to-ending-btn" type="button" class="btn btn-secondary">
-            Back to Ending
+          <button id="copy-result-btn" type="button" class="btn btn-secondary">
+            Copy My Result
           </button>
           <button id="recap-restart-btn" type="button" class="btn btn-primary">
             Play Again
+          </button>
+          <button id="back-to-ending-btn" type="button" class="btn btn-secondary">
+            Back to Ending
           </button>
         </div>
       </section>

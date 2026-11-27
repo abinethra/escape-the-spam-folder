@@ -11,6 +11,7 @@ const state = {
 let storyData = null;
 let choiceLocked = false;
 let revealTimers = [];
+let lastEndingKey = null;
 
 // Cache main screen & UI elements
 const els = {
@@ -116,6 +117,7 @@ async function initGame() {
       if (room) revealRedFlags(room);
     });
     els.nextBtn?.addEventListener("click", handleNextClick);
+    els.copyResultBtn?.addEventListener("click", copyResultToClipboard);
 
     showScreen(els.startScreen);
   } catch (error) {
@@ -388,6 +390,10 @@ function revealRedFlags(room) {
     matched.filter((m) => m.field === "body")
   );
 
+  recapRank: document.getElementById("recap-rank"),
+  copyResultBtn: document.getElementById("copy-result-btn"),
+  copyStatus: document.getElementById("copy-status"),
+
   // Build the numbered breakdown list below the message
   els.redFlagsList.innerHTML = "";
   matched.forEach((item) => {
@@ -466,34 +472,128 @@ function showEnding(forcedKey) {
 }
 
 // Render the post-game recap of lessons learned (and traps spotted)
+// Determine Scam Spotter rank from final trust
+function getScamSpotterRank(trust) {
+  if (trust >= 3) return "Spam Slayer";
+  if (trust >= 1) return "Sharp-Eyed";
+  return "Rookie";
+}
+
+// Get the one-line lesson for an encountered room
+function getRoomLesson(room, choiceIndex) {
+  const chosen = room.choices[choiceIndex];
+  if (chosen && chosen.lesson) return chosen.lesson;
+
+  const fallbackUnsafe = room.choices.find((c) => !c.isSafe && c.lesson);
+  if (fallbackUnsafe) return fallbackUnsafe.lesson;
+
+  return room.scamMessage.redFlags[0] || "";
+}
+
+// Render the recap screen after any ending
 function showRecap() {
   els.recapLessons.innerHTML = "";
+  if (els.copyStatus) els.copyStatus.hidden = true;
 
+  const rank = getScamSpotterRank(state.trust);
   const safeCount = state.triedChoices.filter((c) => c.isSafe).length;
+
+  if (els.recapRank) {
+    els.recapRank.textContent = rank;
+  }
   if (els.recapStats) {
-    els.recapStats.textContent = `Rooms cleared safely: ${safeCount} of ${state.triedChoices.length} | Final Trust: ${state.trust} / 3`;
+    els.recapStats.textContent = `Final Trust: ${state.trust} / 3 | Dodged ${safeCount} of ${state.triedChoices.length} traps encountered`;
   }
 
-  if (state.lessonsLearned.length === 0) {
+  // List every encountered trick, whether the player fell for it, and the lesson
+  state.triedChoices.forEach((attempt) => {
+    const room = getRoomById(attempt.roomId);
+    if (!room) return;
+
     const li = document.createElement("li");
-    li.textContent =
-      "Flawless run! You did not fall for a single trap, so you picked up zero scar-tissue lessons.";
-    els.recapLessons.appendChild(li);
+    li.className = `recap-item ${attempt.isSafe ? "is-dodged" : "is-trapped"}`;
 
-    storyData.rooms.forEach((room) => {
-      const tacticItem = document.createElement("li");
-      tacticItem.textContent = `${room.scamTactic}: ${room.scamMessage.redFlags[0]}`;
-      els.recapLessons.appendChild(tacticItem);
-    });
-  } else {
-    state.lessonsLearned.forEach((lesson) => {
-      const li = document.createElement("li");
-      li.textContent = lesson;
-      els.recapLessons.appendChild(li);
-    });
-  }
+    const topRow = document.createElement("div");
+    topRow.className = "recap-item-top";
+
+    const tacticEl = document.createElement("span");
+    tacticEl.className = "recap-tactic";
+    tacticEl.textContent = room.scamTactic;
+
+    const statusEl = document.createElement("span");
+    statusEl.className = "recap-status";
+    statusEl.textContent = attempt.isSafe ? "Dodged" : "Fell for it";
+
+    const lessonEl = document.createElement("p");
+    lessonEl.className = "recap-lesson";
+    lessonEl.textContent = getRoomLesson(room, attempt.choiceIndex);
+
+    topRow.appendChild(tacticEl);
+    topRow.appendChild(statusEl);
+    li.appendChild(topRow);
+    li.appendChild(lessonEl);
+    els.recapLessons.appendChild(li);
+  });
 
   showScreen(els.recapScreen);
+}
+
+// Build a plain-text result summary for sharing
+function buildResultSummary() {
+  const rank = getScamSpotterRank(state.trust);
+  const endingTitle =
+    (lastEndingKey && storyData.endings[lastEndingKey]?.title) || "Finished";
+
+  const lines = [
+    "Escape the Spam Folder",
+    `Rank: ${rank} (Trust: ${state.trust}/3)`,
+    `Ending: ${endingTitle}`,
+    "",
+    "Tricks Encountered:",
+  ];
+
+  state.triedChoices.forEach((attempt, idx) => {
+    const room = getRoomById(attempt.roomId);
+    if (!room) return;
+    const tag = attempt.isSafe ? "Dodged" : "Fell for it";
+    lines.push(`${idx + 1}. ${room.scamTactic} — ${tag}`);
+  });
+
+  return lines.join("\n");
+}
+
+// Copy summary to clipboard with a textarea fallback
+async function copyResultToClipboard() {
+  const summary = buildResultSummary();
+  let copied = false;
+
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(summary);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+  }
+
+  if (!copied) {
+    const helper = document.createElement("textarea");
+    helper.value = summary;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    document.body.appendChild(helper);
+    helper.select();
+    copied = document.execCommand("copy");
+    document.body.removeChild(helper);
+  }
+
+  if (els.copyStatus) {
+    els.copyStatus.textContent = copied
+      ? "Result copied to clipboard!"
+      : "Could not access clipboard automatically.";
+    els.copyStatus.hidden = false;
+  }
 }
 
 document.addEventListener("DOMContentLoaded", initGame);
