@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Escape the Spam Folder</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- START SCREEN -->
+      <section id="start-screen" class="screen card start-card">
+        <p class="eyebrow">Text Adventure</p>
+        <h1 class="game-title">Escape the Spam Folder</h1>
+        <p class="intro-copy">
+          You have been trapped inside the Junk Mail abyss. Spot the scam in
+          each room to unlock the exit. You start with <strong>3 Trust</strong>.
+          Lose all 3 and you are stuck here forever.
+        </p>
+
+        <div class="start-rules">
+          <div class="rule-item">6 rooms, 6 real-world scam tactics</div>
+          <div class="rule-item">1 wrong move costs 1 Trust point</div>
+          <div class="rule-item">Trust at 0 = Scammed Ending</div>
+        </div>
+
+        <p id="load-error" class="error-banner" role="alert" hidden></p>
+
+        <button id="start-btn" type="button" class="btn btn-primary">
+          Enter the Spam Folder
+        </button>
+      </section>
+
+      <!-- GAME SCREEN -->
+      <section id="game-screen" class="screen game-layout" hidden>
+        <!-- Header: Title, Room X of 6, Trust pips -->
+        <header class="game-header">
+          <div class="header-top">
+            <span class="brand-title">Escape the Spam Folder</span>
+            <span id="room-progress" class="room-progress">Room 1 of 6</span>
+          </div>
+
+          <div class="trust-row">
+            <span class="trust-label">Trust</span>
+            <div class="trust-meter" aria-live="polite">
+              <span id="trust-display" class="sr-only" data-trust="3">
+                Trust: 3 / 3
+              </span>
+              <div class="trust-pips" aria-hidden="true">
+                <span class="trust-pip"></span>
+                <span class="trust-pip"></span>
+                <span class="trust-pip"></span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Progress bar -->
+        <div
+          class="progress-track"
+          role="progressbar"
+          aria-label="Room progress"
+          aria-valuemin="1"
+          aria-valuemax="6"
+          aria-valuenow="1"
+        >
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <main class="game-main">
+          <!-- Room title & narrative -->
+          <div class="room-intro">
+            <span id="room-tactic" class="tactic-tag" hidden></span>
+            <h1 id="room-title" class="room-title"></h1>
+            <p id="room-narrative" class="room-narrative"></p>
+          </div>
+
+          <!-- Scam message card styled like an email -->
+          <article class="email-card" aria-label="Suspicious message">
+            <div class="email-toolbar">
+              <span class="spam-flag">SPAM</span>
+              <span class="email-label">Incoming Message</span>
+            </div>
+
+            <div class="email-meta">
+              <div class="meta-row">
+                <span class="meta-key">From:</span>
+                <span id="scam-sender" class="meta-val meta-mono"></span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Subject:</span>
+                <strong id="scam-subject" class="meta-val"></strong>
+              </div>
+            </div>
+
+            <div class="email-body">
+              <p id="scam-body"></p>
+            </div>
+          </article>
+
+          <!-- 3 stacked choice buttons -->
+          <div
+            id="choices-container"
+            class="choices-stack"
+            role="group"
+            aria-label="Your options"
+          ></div>
+
+          <!-- Outcome panel -->
+          <div id="outcome-box" class="outcome-panel" aria-live="polite" hidden>
+            <p id="outcome-text" class="outcome-text"></p>
+            <p id="lesson-text" class="lesson-text" hidden></p>
+            <button id="next-btn" type="button" class="btn btn-primary" hidden>
+              Next
+            </button>
+          </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="game-footer">
+          <span id="tricks-learned" class="tricks-counter">
+            Tricks learned: 0 of 6
+          </span>
+        </footer>
+      </section>
+
+      <!-- ENDING SCREEN -->
+      <section id="ending-screen" class="screen card ending-card" hidden>
+        <p id="ending-trust" class="eyebrow"></p>
+        <h1 id="ending-title" class="ending-title"></h1>
+        <p id="ending-paragraph" class="ending-paragraph"></p>
+        <p id="ending-closing" class="ending-closing"></p>
+
+        <div class="action-stack">
+          <button id="recap-btn" type="button" class="btn btn-secondary">
+            View Tricks Learned
+          </button>
+          <button id="restart-btn" type="button" class="btn btn-primary">
+            Play Again
+          </button>
+        </div>
+      </section>
+
+      <!-- RECAP SCREEN -->
+      <section id="recap-screen" class="screen card recap-card" hidden>
+        <p class="eyebrow">Field Notes</p>
+        <h2 class="recap-title">Scam Survival Recap</h2>
+        <p id="recap-stats" class="recap-stats"></p>
+        <ul id="recap-lessons" class="recap-list"></ul>
+
+        <div class="action-stack">
+          <button id="back-to-ending-btn" type="button" class="btn btn-secondary">
+            Back to Ending
+          </button>
+          <button id="recap-restart-btn" type="button" class="btn btn-primary">
+            Play Again
+          </button>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
