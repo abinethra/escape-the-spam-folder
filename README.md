@@ -1,6 +1,7 @@
 # escape the spam folder
 
 a small text adventure game that teaches you how to spot scams. you wake up trapped inside a spam folder and the only way out is to not get scammed. six rooms, six real scam tactics, three trust points. lose all three and you are stuck in the junk mail abyss forever.
+
 play it here: https://abinethra.github.io/escape-the-spam-folder/
 
 why i made this
@@ -29,21 +30,21 @@ screenshots
 <img width="1223" height="961" alt="Screenshot From 2026-11-27 20-55-54" src="https://github.com/user-attachments/assets/96a1e1ef-939e-45f9-8df5-e6a87facb776" />
 <img width="1223" height="961" alt="Screenshot From 2026-11-27 20-56-08" src="https://github.com/user-attachments/assets/3391e2a9-4c80-4f5a-8392-6db20d33fcde" />
 
-built with
+built with: 
 plain html, css and javascript. no frameworks, no backend, no build step.
 ·	index.html the game screens
 ·	style.css the pastel theme, all colours and fonts are css variables so it is easy to re-theme
 ·	game.js the game engine (trust, rooms, endings, recap, sound, keyboard support)
 ·	story.json all the rooms, scam messages, red flags, choices and endings
 
-features
+features: 
 ·	red flag reveal that highlights what was suspicious in each message
 ·	recap screen with a rank and a copy my result button
 ·	keyboard support, press 1, 2 or 3 to pick a choice
 ·	optional sound effects made with the web audio api, no audio files
 ·	works on mobile
 
-run it locally
+run it locally: 
 you need a local server because the game loads story.json with fetch, which browsers block if you just open the html file.
 git clone https://github.com/abinethra/escape-the-spam-folder.git
 cd escape-the-spam-folder
@@ -51,12 +52,12 @@ python -m http.server 8000
 
 then open http://localhost:8000
 
-how i built it
+how i built it: 
 i planned the game, the six scam tactics, the story structure and the visual style (pulled from a carrd style pastel moodboard). then i wrote step by step prompts and used google ai studio to generate the code, tested it in the browser, and fixed what broke before committing each step.
 
 want to add a scam?
 the whole story lives in story.json. add a room with a scam message, a redFlags array and 3 choices (exactly one safe), and the game picks it up. just keep the room count in the ui in sync.
 
-note
+note: 
 never type real passwords, otps or card details into any game or demo. this one never asks for them, and neither should anything else.
 made by abi nethra:)
