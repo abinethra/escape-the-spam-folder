@@ -1,58 +1,58 @@
 /* =========================================================
-   THEME VARIABLES (Replace these with your moodboard tokens)
+   THEME VARIABLES (Warm Dark Editorial / Terminal Mood)
    ========================================================= */
 :root {
   /* Fonts */
-  --font-display: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --font-body: Georgia, "Times New Roman", serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* Core palette */
-  --color-bg: #f4f4f0;
-  --color-surface: #ffffff;
-  --color-surface-muted: #ecece6;
-  --color-border: #d4d4cc;
-  --color-text: #18181b;
-  --color-text-muted: #52525b;
+  --color-bg: #1d1c1a;
+  --color-surface: #262522;
+  --color-surface-muted: #151412;
+  --color-border: #383631;
+  --color-text: #ece7dd;
+  --color-text-muted: #a6a095;
 
-  /* Accent & interactive */
-  --color-accent: #1d4ed8;
-  --color-accent-hover: #1e40af;
-  --color-accent-contrast: #ffffff;
+  /* Accent & interactive (cobalt blue from syntax palette) */
+  --color-accent: #5e8ef7;
+  --color-accent-hover: #7aa3fa;
+  --color-accent-contrast: #0f131a;
+  --color-focus: #8cb3ff;
 
   /* Semantic / scam states */
-  --color-safe-bg: #ecfdf5;
-  --color-safe-border: #10b981;
-  --color-safe-text: #065f46;
+  --color-safe-bg: #162419;
+  --color-safe-border: #7ec868;
+  --color-safe-text: #a8e495;
 
-  --color-unsafe-bg: #fef2f2;
-  --color-unsafe-border: #ef4444;
-  --color-unsafe-text: #991b1b;
+  --color-unsafe-bg: #2a1718;
+  --color-unsafe-border: #e06c6c;
+  --color-unsafe-text: #f5a6a6;
 
-  --color-spam-bg: #fef3c7;
-  --color-spam-text: #92400e;
-
-  /* Trust pips & progress */
-  --color-pip-active: #10b981;
-  --color-pip-lost: #d4d4cc;
-  --color-progress-track: #e4e4dc;
-  --color-progress-fill: #1d4ed8;
-
-  /* Card styling & spacing (swap for moodboard feel) */
-  --radius-card: 12px;
-  --radius-btn: 10px;
-  --radius-pill: 999px;
-  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.06);
-  --border-width: 1px;
+  --color-spam-bg: #2d2514;
+  --color-spam-text: #e5c063;
 
   /* Red flag highlight tokens */
-  --color-flag-bg: #fde047;
-  --color-flag-text: #18181b;
-  --color-flag-badge-bg: #b91c1c;
-  --color-flag-badge-text: #ffffff;
+  --color-flag-bg: rgba(229, 192, 99, 0.24);
+  --color-flag-border: #e5c063;
+  --color-flag-text: #f8ebc2;
+  --color-flag-badge-bg: #e06c6c;
+  --color-flag-badge-text: #160b0b;
 
-  /* Focus ring */
-  --color-focus: #1d4ed8;
+  /* Trust pips & progress */
+  --color-pip-active: #7ec868;
+  --color-pip-lost: #383631;
+  --color-progress-track: #151412;
+  --color-progress-fill: #5e8ef7;
+
+  /* Card styling & spacing */
+  --radius-card: 12px;
+  --radius-btn: 8px;
+  --radius-pill: 999px;
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --border-width: 1px;
 }
 
 /* =========================================================
@@ -76,7 +76,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: 16px;
-  line-height: 1.55;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -117,7 +117,7 @@ body {
 .eyebrow {
   margin: 0 0 0.35rem;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -130,8 +130,8 @@ body {
   padding: 0.75rem 1.1rem;
   border-radius: var(--radius-btn);
   border: var(--border-width) solid transparent;
-  font-family: var(--font-body);
-  font-size: 0.98rem;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
@@ -157,7 +157,7 @@ body {
 }
 
 .btn-secondary:hover {
-  background-color: var(--color-border);
+  border-color: var(--color-text-muted);
 }
 
 .action-stack {
@@ -167,14 +167,28 @@ body {
   margin-top: 1.25rem;
 }
 
+/* Focus rings for accessibility */
+.btn:focus-visible,
+.choice-btn:focus-visible,
+.sound-toggle-btn:focus-visible,
+[tabindex="-1"]:focus {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* =========================================================
    START SCREEN
    ========================================================= */
 .game-title {
   margin: 0 0 0.65rem;
   font-family: var(--font-display);
-  font-size: 1.75rem;
-  line-height: 1.15;
+  font-size: 1.8rem;
+  line-height: 1.18;
+  font-weight: 700;
 }
 
 .intro-copy {
@@ -185,12 +199,15 @@ body {
 .start-rules {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.45rem;
   margin-bottom: 1.25rem;
-  padding: 0.85rem;
+  padding: 0.9rem 1rem;
   background-color: var(--color-surface-muted);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-btn);
-  font-size: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-text);
 }
 
 .error-banner {
@@ -200,6 +217,7 @@ body {
   background-color: var(--color-unsafe-bg);
   border: var(--border-width) solid var(--color-unsafe-border);
   color: var(--color-unsafe-text);
+  font-family: var(--font-ui);
   font-size: 0.9rem;
 }
 
@@ -240,12 +258,12 @@ body {
 
 .room-progress {
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--color-text-muted);
   white-space: nowrap;
 }
 
-/* Trust meter with 3 pips */
+/* Trust meter with 3 pips + sound toggle */
 .trust-row {
   display: flex;
   align-items: center;
@@ -255,7 +273,7 @@ body {
 
 .trust-label {
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--color-text-muted);
@@ -264,31 +282,54 @@ body {
 .trust-pips {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .trust-pip {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: var(--radius-pill);
   background-color: var(--color-pip-active);
-  border: var(--border-width) solid rgba(0, 0, 0, 0.12);
+  border: var(--border-width) solid rgba(255, 255, 255, 0.12);
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-/* Reflect trust value from #trust-display[data-trust] */
 .trust-meter:has(#trust-display[data-trust="2"]) .trust-pip:nth-child(n + 3),
 .trust-meter:has(#trust-display[data-trust="1"]) .trust-pip:nth-child(n + 2),
 .trust-meter:has(#trust-display[data-trust="0"]) .trust-pip {
   background-color: var(--color-pip-lost);
-  transform: scale(0.85);
+  transform: scale(0.82);
+}
+
+.sound-toggle-btn {
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-btn);
+  border: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.sound-toggle-btn:hover {
+  border-color: var(--color-accent);
+}
+
+.sound-toggle-btn[aria-pressed="false"] {
+  color: var(--color-text-muted);
+  opacity: 0.75;
 }
 
 /* Progress bar */
 .progress-track {
   width: 100%;
-  height: 8px;
+  height: 6px;
   background-color: var(--color-progress-track);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
@@ -301,11 +342,21 @@ body {
   transition: width 0.25s ease;
 }
 
-/* Main content stack */
+/* Main content stack + room transitions */
 .game-main {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.game-main.is-leaving {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.game-main.is-entering {
+  animation: roomEnter 0.28s ease-out;
 }
 
 /* Room title & narrative */
@@ -318,14 +369,14 @@ body {
 .tactic-tag {
   align-self: flex-start;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--color-text-muted);
 }
 
 .room-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-size: 1.5rem;
   line-height: 1.2;
 }
 
@@ -334,9 +385,9 @@ body {
   color: var(--color-text-muted);
 }
 
-/* Scam Message Email Card */
+/* Scam Message Email Card (styled like the dark terminal code block) */
 .email-card {
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-muted);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
@@ -348,19 +399,19 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding: 0.55rem 0.9rem;
-  background-color: var(--color-surface-muted);
+  background-color: var(--color-surface);
   border-bottom: var(--border-width) solid var(--color-border);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
 .spam-flag {
-  padding: 0.1rem 0.45rem;
+  padding: 0.12rem 0.45rem;
   border-radius: 4px;
   background-color: var(--color-spam-bg);
   color: var(--color-spam-text);
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
 }
 
 .email-label {
@@ -372,19 +423,20 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  padding: 0.8rem 0.9rem;
+  padding: 0.85rem 0.95rem;
   border-bottom: var(--border-width) solid var(--color-border);
+  font-family: var(--font-ui);
   font-size: 0.9rem;
 }
 
 .meta-row {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.12rem;
 }
 
 .meta-key {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-family: var(--font-mono);
   color: var(--color-text-muted);
 }
@@ -396,11 +448,14 @@ body {
 .meta-mono {
   font-family: var(--font-mono);
   font-size: 0.82rem;
+  color: var(--color-accent);
 }
 
 .email-body {
-  padding: 0.95rem 0.9rem;
-  font-size: 0.96rem;
+  padding: 1rem 0.95rem;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  line-height: 1.55;
 }
 
 .email-body p {
@@ -418,17 +473,36 @@ body {
   width: 100%;
   min-height: 48px;
   padding: 0.85rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
   text-align: left;
   background-color: var(--color-surface);
   color: var(--color-text);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-btn);
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  line-height: 1.4;
+  font-family: var(--font-ui);
+  font-size: 0.94rem;
+  line-height: 1.45;
   cursor: pointer;
   box-shadow: var(--shadow-card);
   transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.choice-key {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  border: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface-muted);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
 }
 
 .choice-btn:hover:not(:disabled) {
@@ -438,7 +512,7 @@ body {
 
 .choice-btn:disabled {
   cursor: default;
-  opacity: 0.7;
+  opacity: 0.55;
 }
 
 .choice-btn.is-safe {
@@ -449,12 +523,22 @@ body {
   font-weight: 600;
 }
 
+.choice-btn.is-safe .choice-key {
+  border-color: var(--color-safe-border);
+  color: var(--color-safe-text);
+}
+
 .choice-btn.is-unsafe {
   opacity: 1;
   background-color: var(--color-unsafe-bg);
   border-color: var(--color-unsafe-border);
   color: var(--color-unsafe-text);
   font-weight: 600;
+}
+
+.choice-btn.is-unsafe .choice-key {
+  border-color: var(--color-unsafe-border);
+  color: var(--color-unsafe-text);
 }
 
 /* Outcome panel */
@@ -466,6 +550,7 @@ body {
   border-radius: var(--radius-card);
   border: var(--border-width) solid var(--color-border);
   background-color: var(--color-surface);
+  font-family: var(--font-ui);
 }
 
 .outcome-panel.is-safe {
@@ -483,111 +568,26 @@ body {
 .outcome-text,
 .lesson-text {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
 }
 
 .lesson-text {
-  padding-top: 0.55rem;
+  padding-top: 0.6rem;
   border-top: var(--border-width) solid currentColor;
   font-weight: 600;
 }
 
-/* Footer */
-.game-footer {
-  padding: 0.5rem 0.25rem;
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  color: var(--color-text-muted);
-}
-
-/* =========================================================
-   ENDING & RECAP SCREENS
-   ========================================================= */
-.ending-title,
-.recap-title {
-  margin: 0 0 0.75rem;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  line-height: 1.2;
-}
-
-.ending-paragraph {
-  margin: 0 0 0.85rem;
-}
-
-.ending-closing {
-  margin: 0;
-  padding: 0.75rem;
-  background-color: var(--color-surface-muted);
-  border-radius: var(--radius-btn);
-  font-family: var(--font-mono);
-  font-size: 0.88rem;
-}
-
-.recap-stats {
-  margin: 0 0 0.85rem;
-  font-size: 0.9rem;
-  color: var(--color-text-muted);
-}
-
-.recap-list {
-  margin: 0;
-  padding-left: 1.2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  font-size: 0.94rem;
-}
-
-/* =========================================================
-   RESPONSIVE ENHANCEMENTS (>= 640px)
-   ========================================================= */
-@media (min-width: 640px) {
-  .app-shell {
-    padding: 2rem 1.5rem;
-  }
-
-  .card {
-    padding: 1.75rem;
-  }
-
-  .game-header {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .header-top {
-    gap: 1rem;
-  }
-
-  .meta-row {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 0.5rem;
-  }
-
-  .meta-key {
-    min-width: 64px;
-  }
-
-  .action-stack {
-    flex-direction: row;
-  }
-}
-
-/* =========================================================
-   REVEAL RED FLAGS FEATURE
-   ========================================================= */
 .outcome-actions {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
 }
 
+/* =========================================================
+   REVEAL RED FLAGS PANEL
+   ========================================================= */
 .red-flags-panel {
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-muted);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
@@ -602,13 +602,15 @@ body {
 .flag-mark {
   background-color: transparent;
   color: inherit;
-  padding: 0.05em 0.2em;
+  padding: 0.05em 0.22em;
   border-radius: 4px;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
 .flag-wrap.is-revealed .flag-mark {
   background-color: var(--color-flag-bg);
+  border-bottom-color: var(--color-flag-border);
   color: var(--color-flag-text);
 }
 
@@ -620,7 +622,7 @@ body {
   background-color: var(--color-flag-badge-bg);
   color: var(--color-flag-badge-text);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
   vertical-align: middle;
@@ -636,12 +638,13 @@ body {
 
 .red-flags-list {
   margin: 0;
-  padding: 0.85rem 1.1rem 1rem 2rem;
+  padding: 0.9rem 1.1rem 1rem 2rem;
   border-top: var(--border-width) solid var(--color-border);
-  background-color: var(--color-surface-muted);
+  background-color: var(--color-surface);
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+  font-family: var(--font-ui);
   font-size: 0.88rem;
 }
 
@@ -658,44 +661,59 @@ body {
 
 .red-flag-item-label {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--color-flag-badge-bg);
+  color: var(--color-unsafe-text);
   margin-right: 0.35rem;
 }
 
-@keyframes panelFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (min-width: 640px) {
-  .outcome-actions {
-    flex-direction: row;
-  }
+/* Footer */
+.game-footer {
+  padding: 0.5rem 0.25rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
 }
 
 /* =========================================================
-   RECAP SCREEN (RANK, TRICKS LIST & CLIPBOARD)
+   ENDING & RECAP SCREENS
    ========================================================= */
+.ending-title,
+.recap-rank {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  line-height: 1.2;
+}
+
+.ending-paragraph {
+  margin: 0 0 0.9rem;
+}
+
+.ending-closing {
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  background-color: var(--color-surface-muted);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-btn);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
 .recap-header {
   padding-bottom: 0.9rem;
   margin-bottom: 1rem;
   border-bottom: var(--border-width) solid var(--color-border);
 }
 
-.recap-rank {
-  margin: 0 0 0.35rem;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  line-height: 1.2;
+.recap-stats {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
 }
 
 .recap-list {
@@ -715,6 +733,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  font-family: var(--font-ui);
 }
 
 .recap-item.is-dodged {
@@ -741,22 +760,21 @@ body {
 }
 
 .recap-status {
-  padding: 0.12rem 0.5rem;
+  padding: 0.14rem 0.55rem;
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
+  color: var(--color-accent-contrast);
 }
 
 .recap-item.is-dodged .recap-status {
   background-color: var(--color-safe-border);
-  color: var(--color-accent-contrast);
 }
 
 .recap-item.is-trapped .recap-status {
   background-color: var(--color-unsafe-border);
-  color: var(--color-accent-contrast);
 }
 
 .recap-lesson {
@@ -774,80 +792,17 @@ body {
 }
 
 /* =========================================================
-   POLISH: ACCESSIBILITY, TRANSITIONS, SHAKE & SOUND TOGGLE
+   ANIMATIONS & RESPONSIVE ENHANCEMENTS (>= 640px)
    ========================================================= */
-.btn:focus-visible,
-.choice-btn:focus-visible,
-.sound-toggle-btn:focus-visible,
-[tabindex="-1"]:focus {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-/* Remove outline on programmatic heading focus for mouse clicks */
-[tabindex="-1"]:focus:not(:focus-visible) {
-  outline: none;
-}
-
-/* Sound toggle button in header */
-.sound-toggle-btn {
-  padding: 0.25rem 0.6rem;
-  border-radius: var(--radius-btn);
-  border: var(--border-width) solid var(--color-border);
-  background-color: var(--color-surface-muted);
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.sound-toggle-btn:hover {
-  border-color: var(--color-accent);
-}
-
-.sound-toggle-btn[aria-pressed="false"] {
-  color: var(--color-text-muted);
-  opacity: 0.8;
-}
-
-/* Choice button keyboard shortcut badge */
-.choice-btn {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-}
-
-.choice-key {
-  flex-shrink: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  border: var(--border-width) solid var(--color-border);
-  background-color: var(--color-surface-muted);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-}
-
-/* Smooth transitions between rooms */
-.game-main {
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.game-main.is-leaving {
-  opacity: 0;
-  transform: translateY(-6px);
-}
-
-.game-main.is-entering {
-  animation: roomEnter 0.28s ease-out;
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes roomEnter {
@@ -861,7 +816,6 @@ body {
   }
 }
 
-/* Short shake animation when losing trust */
 .is-shaking {
   animation: trustShake 0.36s ease-in-out;
 }
@@ -892,5 +846,40 @@ body {
   .red-flags-panel {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .app-shell {
+    padding: 2rem 1.5rem;
+  }
+
+  .card {
+    padding: 1.75rem;
+  }
+
+  .game-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-top {
+    gap: 1rem;
+  }
+
+  .meta-row {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .meta-key {
+    min-width: 64px;
+  }
+
+  .outcome-actions,
+  .action-stack {
+    flex-direction: row;
   }
 }
